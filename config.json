@@ -1,0 +1,11 @@
+{
+  "send_key": "在这里填入你的Server酱SendKey",
+  "reminders": {SCT315682TGtPB42OHwosmKlZCf1D1dp2e
+    "breakfast": "07:30",
+    "lunch": "12:00",
+    "dinner": "18:30",
+    "exercise": { "start": "08:00", "end": "22:00" },
+    "reflection": ["10:00", "14:00", "20:00"],
+    "leetcode": { "start": "07:00", "end": "22:00" }
+  }
+}

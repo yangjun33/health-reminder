@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07C160">
+<link rel="manifest" href="manifest.json">
+<title>记录</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, sans-serif; background: #f5f5f5; }
+.header { background: #07C160; color: #fff; padding: 16px; display: flex; align-items: center; gap: 10px; }
+.back { font-size: 20px; cursor: pointer; background: none; border: none; color: #fff; }
+.header-title { font-size: 18px; font-weight: bold; }
+.card { background: #fff; border-radius: 10px; padding: 16px; margin: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+.type-label { font-size: 20px; font-weight: bold; color: #07C160; margin-bottom: 14px; }
+.type-select { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.type-chip { padding: 6px 14px; border-radius: 20px; border: 1px solid #ddd; background: #f5f5f5; font-size: 13px; cursor: pointer; }
+.type-chip.active { background: #07C160; color: #fff; border-color: #07C160; }
+textarea { width: 100%; min-height: 160px; border: 1px solid #eee; border-radius: 8px; padding: 12px; font-size: 15px; resize: none; outline: none; font-family: inherit; }
+textarea:focus { border-color: #07C160; }
+.char-count { text-align: right; font-size: 12px; color: #ccc; margin-top: 6px; }
+.btn-save { display: block; width: calc(100% - 24px); margin: 0 12px 20px; padding: 14px; background: #07C160; color: #fff; border: none; border-radius: 50px; font-size: 16px; cursor: pointer; }
+.btn-save:active { background: #05a84e; }
+.nav { display: flex; background: #fff; border-top: 1px solid #eee; position: fixed; bottom: 0; width: 100%; }
+.nav a { flex: 1; text-align: center; padding: 10px 0; font-size: 11px; color: #999; text-decoration: none; }
+.nav a.active { color: #07C160; }
+.nav .nav-icon { display: block; font-size: 22px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <button class="back" onclick="history.back()">‹</button>
+  <span class="header-title">记录</span>
+</div>
+
+<div class="card">
+  <div class="type-select" id="typeSelect"></div>
+  <textarea id="content" placeholder="记录一下..." maxlength="500"></textarea>
+  <div class="char-count"><span id="charCount">0</span>/500</div>
+</div>
+
+<button class="btn-save" onclick="save()">保存记录</button>
+
+<nav class="nav">
+  <a href="index.html"><span class="nav-icon">🏠</span>首页</a>
+  <a href="record.html" class="active"><span class="nav-icon">✏️</span>记录</a>
+  <a href="history.html"><span class="nav-icon">📅</span>历史</a>
+</nav>
+
+<script src="app.js"></script>
+<script>
+const TYPES = [
+  { key: 'breakfast', label: '🌅 早餐' },
+  { key: 'lunch', label: '☀️ 午餐' },
+  { key: 'dinner', label: '🌙 晚餐' },
+  { key: 'exercise', label: '🏃 运动' },
+  { key: 'reflection', label: '🪞 反省' },
+  { key: 'leetcode', label: '💻 刷题' }
+]
+
+const params = new URLSearchParams(location.search)
+let selectedType = params.get('type') || 'breakfast'
+
+function renderTypes() {
+  document.getElementById('typeSelect').innerHTML = TYPES.map(t =>
+    `<span class="type-chip ${t.key === selectedType ? 'active' : ''}" onclick="selectType('${t.key}')">${t.label}</span>`
+  ).join('')
+}
+
+function selectType(key) {
+  selectedType = key
+  renderTypes()
+}
+
+document.getElementById('content').addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length
+})
+
+function save() {
+  const content = document.getElementById('content').value.trim()
+  if (!content) { alert('请输入内容'); return }
+  DB.saveRecord({ type: selectedType, content })
+  alert('记录成功！')
+  document.getElementById('content').value = ''
+  document.getElementById('charCount').textContent = '0'
+}
+
+renderTypes()
+</script>
+</body>
+</html>
